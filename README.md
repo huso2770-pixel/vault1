@@ -25,3 +25,6 @@ https://lisans.tgf.tr/public/competition-management-guide/
 ## v0.4
 - Sıklet sekmeleri, anlık hata doğrulaması ve ortak organizasyon sırası (aynı ad, stil, kural yılı; örnekler ayrı).
 - Sonuç yokken cetvel kilidi açılabilir. LocalStorage + IndexedDB ve son 5 IndexedDB geçmiş kaydı; JSON harici yedek önerilir. Bulut henüz yok.
+
+## v0.5
+Sporcu kaydı sıklet bazında, ortak cetvel organizasyon/stil/kural yılı bazında. Kayıt sırasında otomatik taslak; tek başlangıç onayı ile kilit. Maç anahtarları sıklet kimliği + maç kimliği. Yerel veri anahtarları korunur. Ayrı cihaz ekranı için bulut bağlantısı henüz yok.
