@@ -6,16 +6,15 @@
  function schedule(p,cfg,allocate=false){
  const conflicts=duplicates(p.scope),duplicateIds=new Set(conflicts.flatMap(([,cs])=>cs.map(c=>c.id))),heldIds=new Set([...p.builds.filter(x=>x.b.exception).map(x=>x.c.id),...duplicateIds]);
  const runnable=p.entries.filter(e=>!e.m.result&&!heldIds.has(e.c.id));
- const nums=cfg.numbers||(cfg.numbers={}),running=cfg.running||{},calls=cfg.calls||{};
- const validRunning=runnable.filter(e=>!e.blocked&&running[e.key]?.red===e.m.red&&running[e.key]?.blue===e.m.blue);
- const current=validRunning[0]||runnable.find(e=>!e.blocked)||null;
- if(allocate){cfg.running=running;cfg.calls=calls;for(const k of Object.keys(running))if(!validRunning.some(e=>e.key===k))delete running[k];}
+ const nums=cfg.numbers||(cfg.numbers={});
+ const current=runnable.find(e=>!e.blocked)||null;
+ const ready=p.confirmed||(!p.started&&!cfg.everStarted&&p.eligible.length>0&&!p.single.length&&!conflicts.length);
  let max=Object.values(nums).reduce((n,x)=>Math.max(n,Number(x.no)||0),0);
  if(allocate&&p.confirmed&&!cfg.archived)for(const e of p.entries)if(!nums[e.key])nums[e.key]={no:++max};
  const projected={};let seq=max;for(const e of p.entries)if(!nums[e.key])projected[e.key]={no:++seq,provisional:true};
- const info=e=>nums[e.key]||projected[e.key]||{},active=p.confirmed&&!cfg.archived&&current?[current]:[],live=active.filter(e=>!!running[e.key]);
+ const info=e=>nums[e.key]||projected[e.key]||{},active=ready&&!cfg.archived&&current?[current]:[];
  const upcoming=runnable.filter(e=>e.key!==current?.key).slice(0,3);
- return {...p,started:p.started||!!cfg.everStarted||validRunning.length>0,first:current,active,live,upcoming,info,running,calls,heldIds,duplicateIds,conflicts,heldCount:p.entries.filter(e=>!e.m.result&&heldIds.has(e.c.id)).length,archived:!!cfg.archived,canEdit:e=>!cfg.archived&&(!!e.m.result||active.some(x=>x.key===e.key))};
+ return {...p,started:p.started||!!cfg.everStarted,ready,first:current,active,upcoming,info,heldIds,duplicateIds,conflicts,heldCount:p.entries.filter(e=>!e.m.result&&heldIds.has(e.c.id)).length,archived:!!cfg.archived,canEdit:e=>!cfg.archived&&(!!e.m.result||active.some(x=>x.key===e.key))};
  }
  function teams(p,E){const clubs=new Map();let complete=0;for(const {c,b} of p.builds){if(!b.finalRanks)continue;complete++;const best=new Map();for(const r of b.finalRanks){const a=c.athletes.find(a=>a.id===r.id);if(!a||!a.club.trim())continue;const k=norm(a.club);if(!best.has(k)||r.rank<best.get(k).rank)best.set(k,{club:a.club,rank:r.rank,points:E.teamPoints(r.rank,c.athletes.length<=7)});}for(const [k,r] of best){const t=clubs.get(k)||{club:r.club,points:0,places:Array(11).fill(0)};t.points+=r.points;if(r.rank<=10)t.places[r.rank]++;clubs.set(k,t)}}const rows=[...clubs.values()].sort((a,b)=>b.points-a.points||b.places[1]-a.places[1]||b.places[2]-a.places[2]||b.places[3]-a.places[3]||b.places[4]-a.places[4]||b.places[5]-a.places[5]||b.places[6]-a.places[6]||b.places[7]-a.places[7]||b.places[8]-a.places[8]||b.places[9]-a.places[9]||b.places[10]-a.places[10]||a.club.localeCompare(b.club,'tr'));rows.forEach((r,i)=>r.rank=i&&r.points===rows[i-1].points&&r.places.every((n,j)=>n===rows[i-1].places[j])?rows[i-1].rank:i+1);return {rows,complete,total:p.eligible.length}}
  function parseText(s){s=s.replace(/^\uFEFF/,'');const h=s.split(/\r?\n/)[0],sep=h.includes('\t')?'\t':h.includes(';')?';':',';let rows=[],r=[],v='',q=false;for(let i=0;i<s.length;i++){const a=s[i];if(a==='"'){if(q&&s[i+1]==='"'){v+='"';i++}else if(q||!v)q=!q;else v+=a}else if(!q&&a===sep){r.push(v);v=''}else if(!q&&(a==='\r'||a==='\n')){if(a==='\r'&&s[i+1]==='\n')i++;r.push(v);rows.push(r);r=[];v=''}else v+=a}if(q)throw Error('CSV tırnak hatası.');if(v||r.length){r.push(v);rows.push(r)}return rows}
