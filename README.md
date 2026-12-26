@@ -21,3 +21,7 @@ https://uww.org/governance/olympic-wrestling-rules
 https://cdn.uww.org/2026-01/wrestling_rules.pdf (Madde 8, 12, 41, 43)
 https://cdn.uww.org/2022-01/brackets_8more_athletes_withoutseeds.pdf
 https://lisans.tgf.tr/public/competition-management-guide/
+
+## v0.4
+- Sıklet sekmeleri, anlık hata doğrulaması ve ortak organizasyon sırası (aynı ad, stil, kural yılı; örnekler ayrı).
+- Sonuç yokken cetvel kilidi açılabilir. LocalStorage + IndexedDB ve son 5 IndexedDB geçmiş kaydı; JSON harici yedek önerilir. Bulut henüz yok.
