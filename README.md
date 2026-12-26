@@ -28,3 +28,6 @@ https://lisans.tgf.tr/public/competition-management-guide/
 
 ## v0.5
 Sporcu kaydı sıklet bazında, ortak cetvel organizasyon/stil/kural yılı bazında. Kayıt sırasında otomatik taslak; tek başlangıç onayı ile kilit. Maç anahtarları sıklet kimliği + maç kimliği. Yerel veri anahtarları korunur. Ayrı cihaz ekranı için bulut bağlantısı henüz yok.
+
+## v0.6
+Çizgili ortak cetvel: ön eleme, bay, ana tur bağlantıları, şampiyon, finalistlere göre repesaj kolları; Nordic grup tabloları ve yarı final. Her sporcu için TP/PP, dokunarak sonuç penceresi. Maç sırası ayrı görünüm. Yerel veri biçimi ve motor korunmuştur. Resmî yerleşim ve istisnalar hâlâ doğrulanmalıdır.
