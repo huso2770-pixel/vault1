@@ -1,7 +1,7 @@
 (function(r,f){if(typeof module==='object'&&module.exports)module.exports=f();else r.CetvelOps=f()})(globalThis,function extrasFactory(){
  const norm=x=>String(x??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('tr');
  const style=(s,old='FS')=>/greko\s*romen|greco/i.test(s)?'GR':/kadın|kadin|women/i.test(s)?'WW':/serbest|freestyle/i.test(s)?'FS':old;
- const rest=(c,m,build,now=Date.now())=>{const old=build(c).matches.filter(x=>x.result&&x.id!==m.id);return [m.red,m.blue].filter(Boolean).map(id=>{const prev=old.filter(x=>x.red===id||x.blue===id).map(x=>Number(x.result.endedAt)||0),t=Math.max(0,...prev);return {id,last:t,ms:t?Math.max(0,t+1200000-now):0,unknown:prev.length>0&&!t}})};
+ const rest=(c,m,build,now=Date.now())=>{const old=Object.entries(c.results).filter(([id,r])=>id!==m.id).map(([,r])=>r);return [m.red,m.blue].filter(Boolean).map(id=>{const prev=old.filter(x=>x.a===id||x.b===id).map(x=>Number(x.endedAt)||0),t=Math.max(0,...prev);return {id,last:t,ms:t?Math.max(0,t+1200000-now):0,unknown:prev.length>0&&!t}})};
  const clock=ms=>`${String(Math.floor(Math.ceil(ms/1000)/60)).padStart(2,'0')}:${String(Math.ceil(ms/1000)%60).padStart(2,'0')}`;
  function schedule(p,cfg,allocate=false){
   const nums=cfg.numbers||(cfg.numbers={}),mats=Math.max(1,Math.min(8,Number(cfg.mats)||1));let max=Object.values(nums).reduce((n,x)=>Math.max(n,x.no||0),0);
