@@ -31,3 +31,6 @@ Sporcu kaydı sıklet bazında, ortak cetvel organizasyon/stil/kural yılı baz�
 
 ## v0.6
 Çizgili ortak cetvel: ön eleme, bay, ana tur bağlantıları, şampiyon, finalistlere göre repesaj kolları; Nordic grup tabloları ve yarı final. Her sporcu için TP/PP, dokunarak sonuç penceresi. Maç sırası ayrı görünüm. Yerel veri biçimi ve motor korunmuştur. Resmî yerleşim ve istisnalar hâlâ doğrulanmalıdır.
+
+## v0.7
+Organizasyon üstte, sıklet düzenleme, ayrı maç sırası, minderler, otomatik maç numarası, kulüp hafızası, Excel/CSV aktarım, takım klasmanı, arşiv, yerel takip, 20 dk dinlenme uyarısı. Bitiş zamanı saklanır; 5 saniye sonra gerekçeli istisnai kayıt açılır. Bulut bağlı değildir. ~ numaralar geçici, tur açıldığında kesinleşir.
