@@ -4,17 +4,28 @@
  function style(s,old='FS'){const n=String(s??'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');if(/(?:gre[ck]o[\s‐‑–—-]*rom[ae]n|\bgre[ck]o\b|\bgr\b)/.test(n))return 'GR';if(/kadin|women|\bww\b/.test(n))return 'WW';if(/serbest|free[\s-]*style|\bfs\b/.test(n))return 'FS';return old}
  function styleMismatch(scope){return scope.some(c=>style(c.name,c.style)!==c.style)}
  function schedule(p,cfg,allocate=false){
+ const started=p.started||!!cfg.everStarted;
+ let nums=cfg.numbers||(cfg.numbers={});
+ // The per-match marker is included in old guest projections of 'numbers'.
+ const modern=!started||cfg.queueVersion===2||Object.values(nums).some(n=>n?.queueVersion===2);
+ if(!started&&!cfg.archived){nums={};if(allocate){cfg.queueVersion=2;cfg.numbers=nums;}}
+ const entries=modern?p.entries:[...p.entries].sort((a,b)=>a.p-b.p||p.scope.indexOf(a.c)-p.scope.indexOf(b.c)||a.i-b.i);
  const conflicts=duplicates(p.scope),duplicateIds=new Set(conflicts.flatMap(([,cs])=>cs.map(c=>c.id))),heldIds=new Set([...p.builds.filter(x=>x.b.exception).map(x=>x.c.id),...duplicateIds]);
- const runnable=p.entries.filter(e=>!e.m.result&&!heldIds.has(e.c.id));
- const nums=cfg.numbers||(cfg.numbers={});
+ const runnable=entries.filter(e=>!e.m.result&&!heldIds.has(e.c.id));
  const current=runnable.find(e=>!e.blocked)||null;
- const ready=p.confirmed||(!p.started&&!cfg.everStarted&&p.eligible.length>0&&!p.single.length&&!conflicts.length);
- let max=Object.values(nums).reduce((n,x)=>Math.max(n,Number(x.no)||0),0);
- if(allocate&&p.confirmed&&!cfg.archived)for(const e of p.entries)if(!nums[e.key])nums[e.key]={no:++max};
- const projected={};let seq=max;for(const e of p.entries)if(!nums[e.key])projected[e.key]={no:++seq,provisional:true};
+ const ready=p.confirmed||(!started&&p.eligible.length>0&&!p.single.length&&!conflicts.length);
+ let max=Object.values(nums).reduce((n,x)=>Math.max(n,Number(x?.no)||0),0);
+ if(allocate&&!cfg.archived){
+  if(modern){for(const e of entries)if(e.m.result&&!nums[e.key])nums[e.key]={no:++max,queueVersion:2};}
+  else if(p.confirmed)for(const e of entries)if(!nums[e.key])nums[e.key]={no:++max};
+ }
+ // Completed numbers remain fixed; projections may move as new rounds appear.
+ const projected={};let seq=max;
+ const pendingOrder=modern?[...(current?[current]:[]),...entries.filter(e=>e.key!==current?.key)]:entries;
+ for(const e of pendingOrder)if(!nums[e.key])projected[e.key]={no:++seq,provisional:true};
  const info=e=>nums[e.key]||projected[e.key]||{},active=ready&&!cfg.archived&&current?[current]:[];
  const upcoming=runnable.filter(e=>e.key!==current?.key).slice(0,3);
- return {...p,started:p.started||!!cfg.everStarted,ready,first:current,active,upcoming,info,heldIds,duplicateIds,conflicts,heldCount:p.entries.filter(e=>!e.m.result&&heldIds.has(e.c.id)).length,archived:!!cfg.archived,canEdit:e=>!cfg.archived&&(!!e.m.result||active.some(x=>x.key===e.key))};
+ return {...p,entries,queueVersion:modern?2:1,started,ready,first:current,active,upcoming,info,heldIds,duplicateIds,conflicts,heldCount:entries.filter(e=>!e.m.result&&heldIds.has(e.c.id)).length,archived:!!cfg.archived,canEdit:e=>!cfg.archived&&(!!e.m.result||active.some(x=>x.key===e.key))};
  }
  function teams(p,E){const clubs=new Map();let complete=0;for(const {c,b} of p.builds){if(!b.finalRanks)continue;complete++;const best=new Map();for(const r of b.finalRanks){const a=c.athletes.find(a=>a.id===r.id);if(!a||!a.club.trim())continue;const k=norm(a.club);if(!best.has(k)||r.rank<best.get(k).rank)best.set(k,{club:a.club,rank:r.rank,points:E.teamPoints(r.rank,c.athletes.length<=7)});}for(const [k,r] of best){const t=clubs.get(k)||{club:r.club,points:0,places:Array(11).fill(0)};t.points+=r.points;if(r.rank<=10)t.places[r.rank]++;clubs.set(k,t)}}const rows=[...clubs.values()].sort((a,b)=>b.points-a.points||b.places[1]-a.places[1]||b.places[2]-a.places[2]||b.places[3]-a.places[3]||b.places[4]-a.places[4]||b.places[5]-a.places[5]||b.places[6]-a.places[6]||b.places[7]-a.places[7]||b.places[8]-a.places[8]||b.places[9]-a.places[9]||b.places[10]-a.places[10]||a.club.localeCompare(b.club,'tr'));rows.forEach((r,i)=>r.rank=i&&r.points===rows[i-1].points&&r.places.every((n,j)=>n===rows[i-1].places[j])?rows[i-1].rank:i+1);return {rows,complete,total:p.eligible.length}}
  function parseText(s){s=s.replace(/^\uFEFF/,'');const h=s.split(/\r?\n/)[0],sep=h.includes('\t')?'\t':h.includes(';')?';':',';let rows=[],r=[],v='',q=false;for(let i=0;i<s.length;i++){const a=s[i];if(a==='"'){if(q&&s[i+1]==='"'){v+='"';i++}else if(q||!v)q=!q;else v+=a}else if(!q&&a===sep){r.push(v);v=''}else if(!q&&(a==='\r'||a==='\n')){if(a==='\r'&&s[i+1]==='\n')i++;r.push(v);rows.push(r);r=[];v=''}else v+=a}if(q)throw Error('CSV tırnak hatası.');if(v||r.length){r.push(v);rows.push(r)}return rows}
