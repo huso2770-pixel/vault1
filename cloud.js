@@ -17,5 +17,6 @@ function mark(user,rev,h){if(session()?.user.id!==user)throw Error('Oturum deği
 async function guest(code){if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(code))throw Error('Geçerli misafir kodunu girin.');return req('/rest/v1/rpc/cetvel_get_guest',{method:'POST',body:{p_code:code}})}
 async function publish(eventId){const s=await token();return req('/rest/v1/rpc/cetvel_publish_guest',{method:'POST',token:s.access_token,body:{p_event:eventId}})}
 async function revoke(eventId){const s=await token();await req('/rest/v1/cetvel_guest_shares?user_id=eq.'+encodeURIComponent(s.user.id)+'&event_id=eq.'+encodeURIComponent(eventId),{method:'DELETE',token:s.access_token})}
-return {session,link,login,logout,remote,push,hash,decision,mark,guest,publish,revoke,clearLink:()=>write(LINK,null)};
+async function guestDirectory(){const rows=await req('/rest/v1/rpc/cetvel_list_guests',{method:'POST',body:{}});if(!Array.isArray(rows))throw Error('Organizasyon listesi alınamadı.');return rows}
+return {session,link,login,logout,remote,push,hash,decision,mark,guest,publish,revoke,guestDirectory,clearLink:()=>write(LINK,null)};
 });
