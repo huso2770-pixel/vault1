@@ -14,5 +14,8 @@ function canonical(v){if(v===null||typeof v!=='object')return JSON.stringify(v);
 async function hash(p){const bytes=new TextEncoder().encode(canonical({version:p.version,categories:p.categories,events:p.events,clubs:p.clubs,audit:p.audit}));const result=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(result),x=>x.toString(16).padStart(2,'0')).join('')}
 function decision(l,local,remote){if(!l)return 'connect';if(!remote)return 'missing';if(local===l.hash&&Number(remote.revision)===l.revision)return 'same';if(local!==l.hash&&Number(remote.revision)===l.revision)return 'push';if(local===l.hash&&Number(remote.revision)>l.revision)return 'pull';return 'conflict'}
 function mark(user,rev,h){if(session()?.user.id!==user)throw Error('Oturum değişti.');write(LINK,{user,revision:Number(rev),hash:h})}
-return {session,link,login,logout,remote,push,hash,decision,mark};
+async function guest(code){if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(code))throw Error('Geçerli misafir kodunu girin.');return req('/rest/v1/rpc/cetvel_get_guest',{method:'POST',body:{p_code:code}})}
+async function publish(eventId){const s=await token();return req('/rest/v1/rpc/cetvel_publish_guest',{method:'POST',token:s.access_token,body:{p_event:eventId}})}
+async function revoke(eventId){const s=await token();await req('/rest/v1/cetvel_guest_shares?user_id=eq.'+encodeURIComponent(s.user.id)+'&event_id=eq.'+encodeURIComponent(eventId),{method:'DELETE',token:s.access_token})}
+return {session,link,login,logout,remote,push,hash,decision,mark,guest,publish,revoke};
 });
